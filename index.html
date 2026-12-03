@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOKEN RUNNER // AI Hackathon Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <main class="arcade-shell">
+    <!-- Top Header & Controls -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <h1>TOKEN RUNNER</h1>
+          <p class="tagline">AI HACKATHON ARCADE // AGENT-0</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button id="btn-mute" type="button" class="tool-btn">AUDIO: ON</button>
+        <button id="btn-pause" type="button" class="tool-btn">PAUSE</button>
+        <button id="btn-crt" type="button" class="tool-btn">CRT: ON</button>
+        <button id="btn-help" type="button" class="tool-btn accent">AI DOSSIER</button>
+      </div>
+    </header>
+
+    <!-- Live HUD -->
+    <section class="hud-grid" aria-label="Game Status">
+      <div class="hud-card">
+        <span class="hud-label">SCORE</span>
+        <strong id="hud-score" class="hud-val">0</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">HIGH SCORE</span>
+        <strong id="hud-high-score" class="hud-val gold">0</strong>
+      </div>
+      <div class="hud-card wide">
+        <span class="hud-label">STAGE <span id="hud-level">01</span></span>
+        <strong id="hud-level-name" class="hud-val cyan">LOCALHOST SANDBOX</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">TOKENS</span>
+        <strong id="hud-tokens" class="hud-val">0</strong>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">CONTEXT</span>
+        <div id="hud-lives" class="lives-row" aria-label="Remaining Lives"></div>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">AI STATE</span>
+        <span id="hud-mode" class="mode-badge scatter">SCATTER WAVE</span>
+      </div>
+    </section>
+
+    <!-- Main Playfield + Side Panel -->
+    <section class="stage-layout">
+      <div class="cabinet-frame">
+        <canvas id="game-canvas" width="588" height="644" aria-label="Token Runner Maze"></canvas>
+        <div class="crt-scanlines" aria-hidden="true"></div>
+
+        <div id="stage-banner" class="stage-banner hidden">STAGE 01: LOCALHOST SANDBOX</div>
+
+        <!-- Overlay (Title / Pause / End) -->
+        <div id="game-overlay" class="overlay">
+          <div class="overlay-card">
+            <span id="overlay-tag" class="overlay-tag">AI HACKATHON ARCADE EDITION</span>
+            <h2 id="overlay-title">TOKEN RUNNER</h2>
+            <p id="overlay-desc" class="overlay-desc">
+              Navigate neural server mazes, harvest training tokens, and debug rogue AI bugs.
+            </p>
+
+            <div id="overlay-stats" class="overlay-stats"></div>
+
+            <div id="level-select" class="level-select" aria-label="Select Starting Stage"></div>
+
+            <button id="btn-start" type="button" class="primary-btn">INITIALIZE RUN</button>
+            <p class="key-hint">Arrows / WASD to Move • Space / P to Pause • M to Mute</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Side Dossier -->
+      <aside class="side-panel">
+        <div class="panel-box">
+          <h3>ROGUE AI AGENTS</h3>
+          <ul class="bug-list">
+            <li>
+              <span class="swatch" style="--c:#ff3366"></span>
+              <div>
+                <strong>HALLUCINATOR</strong>
+                <small>Direct tile pursuit</small>
+              </div>
+            </li>
+            <li>
+              <span class="swatch" style="--c:#00f0ff"></span>
+              <div>
+                <strong>LOOPBOT</strong>
+                <small>Ambushes 4 tiles ahead</small>
+              </div>
+            </li>
+            <li>
+              <span class="swatch" style="--c:#ffaa00"></span>
+              <div>
+                <strong>OVERFIT</strong>
+                <small>Vector reflection flanker</small>
+              </div>
+            </li>
+            <li>
+              <span class="swatch" style="--c:#b84dff"></span>
+              <div>
+                <strong>DROPOUT</strong>
+                <small>Chases far, scatters close</small>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="panel-box">
+          <h3>POWER & SCORING</h3>
+          <ul class="score-list">
+            <li><span>Training Token</span><strong>10 pts</strong></li>
+            <li><span>GPU Super-Prompt</span><strong>50 pts</strong></li>
+            <li><span>Debug Bug Combo</span><strong>200 → 1600</strong></li>
+            <li><span>Stage Bonus Drop</span><strong>100 → 1000</strong></li>
+          </ul>
+        </div>
+
+        <!-- Touch / Click D-Pad -->
+        <div class="panel-box dpad-box">
+          <h3>TOUCH / D-PAD</h3>
+          <div class="dpad">
+            <button type="button" class="dpad-btn up" data-dir="up" aria-label="Up">▲</button>
+            <button type="button" class="dpad-btn left" data-dir="left" aria-label="Left">◀</button>
+            <button type="button" class="dpad-btn down" data-dir="down" aria-label="Down">▼</button>
+            <button type="button" class="dpad-btn right" data-dir="right" aria-label="Right">▶</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- AI Dossier / Game Design Modal -->
+  <div id="help-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title">AI HACKATHON // GAME DESIGN DOSSIER</h2>
+        <button id="btn-close-help" type="button" class="tool-btn">CLOSE</button>
+      </div>
+      <div class="modal-body">
+        <div class="dossier-section">
+          <h4>CORE LOOP</h4>
+          <p>
+            You pilot <strong>Agent-0</strong> inside a live neural cluster. Collect every golden
+            <strong>Training Token</strong> to converge the model and advance across 5 increasingly
+            complex architectures. Grab corner <strong>GPU Super-Prompts</strong> to trigger
+            <em>Alignment Mode</em>, flipping rogue bugs vulnerable for escalating combo points.
+          </p>
+        </div>
+        <div class="dossier-section">
+          <h4>5 HACKATHON STAGES</h4>
+          <ol>
+            <li><strong>Localhost Sandbox</strong> — Balanced single-tunnel lab circuit (Espresso ☕ +100).</li>
+            <li><strong>Training Cluster</strong> — Dual horizontal warp buses &amp; compute chambers (RTX ⚡ +300).</li>
+            <li><strong>Attention Matrix</strong> — Multi-head sightlines &amp; central hub (LoRA 💎 +500).</li>
+            <li><strong>Latent Labyrinth</strong> — Deep embedding corridors &amp; twin portals (Dataset 📦 +700).</li>
+            <li><strong>Demo Day Finals</strong> — Overclocked inference speed for judges (Trophy 🏆 +1000).</li>
+          </ol>
+        </div>
+        <div class="dossier-section">
+          <h4>PROCEDURAL WEB AUDIO</h4>
+          <p>
+            100% synthesized in real time via Web Audio API: alternating token chomp synth,
+            rising arpeggio Alignment sweep, FM combo zaps, adaptive bassline pulse that speeds up
+            below 25% tokens, and harmonic boot/convergence fanfares.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/game.js"></script>
+</body>
+</html>
